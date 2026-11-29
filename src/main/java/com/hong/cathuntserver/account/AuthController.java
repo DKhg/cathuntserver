@@ -27,6 +27,6 @@ public class AuthController {
     public GuestLoginResponse guest(@Valid @RequestBody GuestLoginRequest req) {
         var result = guestLogin.login(req.deviceKey());
         String token = tokens.issue(result.account().getId());
-        return new GuestLoginResponse(result.account().getId(), token, result.isNew());
+        return new GuestLoginResponse(result.account().getId(), token, result.isNew(), result.signupBonus());
     }
 }

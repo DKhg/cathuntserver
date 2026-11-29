@@ -17,7 +17,7 @@ app:
     secret: ${JWT_SECRET}         # 기본값 없음 — 환경변수/프로필로만 준다(32바이트 이상)
     expire-minutes: ${JWT_EXPIRE_MINUTES:1440}   # 토큰 유효 24시간(만료되면 기기 키로 재로그인)
   new-account:
-    paw-jelly: 0              # 새 계정 시작 분홍 젤리(발바닥). 실제론 한 판 보상으로 모음
+    paw-jelly: 200            # 새 계정 가입 선물(발바닥). 신규 계정 생성 시 지갑에 지급 → 로그인 응답 signupBonus로 알려 줌
     start-level: 1
     starter-cat: cheese       # 새 계정에 기본 지급할 고양이(= 대표 고양이 초기값)
   gacha:                      # 뽑기 기준 데이터(서버가 원본). GET /master로 내려주고 뽑기 계산에 쓴다

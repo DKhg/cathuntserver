@@ -42,8 +42,8 @@ public class GuestLoginService {
         this.starterCat = starterCat;
     }
 
-    // 로그인 결과: 계정과, 이번에 새로 만든 계정인지.
-    public record Result(Account account, boolean isNew) { }
+    // 로그인 결과: 계정과, 이번에 새로 만든 계정인지, 이번에 지급한 가입 선물 발바닥(기존 로그인이면 0).
+    public record Result(Account account, boolean isNew, long signupBonus) { }
 
     // 게스트 로그인 바깥 경계(트랜잭션 아님). 실제 DB 쓰기는 아래 @Transactional 메서드를 프록시로 부른다.
     // 같은 기기 키로 '동시에' 첫 로그인이 두 번 들어오면, 둘 다 '없음'을 보고 새 계정을 만들려다
@@ -71,7 +71,7 @@ public class GuestLoginService {
         var acc = accounts.save(Account.createNew(deviceKey, starterCat));
         wallets.save(new Wallet(acc.getId(), startPawJelly, 0, startLevel));
         ownedCats.save(new OwnedCat(acc.getId(), starterCat));
-        return new Result(acc, true);
+        return new Result(acc, true, startPawJelly);   // 가입 선물로 startPawJelly를 지급 → 클라에 알려 준다
     }
 
     // 기존 계정 로그인: 마지막 로그인 시각만 갱신한다(dirty checking으로 커밋 때 저장).
@@ -79,6 +79,6 @@ public class GuestLoginService {
     public Result touchExisting(long accountId) {
         var acc = accounts.findById(accountId).orElseThrow();
         acc.touchLogin();
-        return new Result(acc, false);
+        return new Result(acc, false, 0);   // 기존 로그인은 가입 선물 없음
     }
 }
