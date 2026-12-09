@@ -21,8 +21,6 @@ public class AccountDeletionService {
         deleteBy("gacha_request", accountId);
         deleteBy("play_session", accountId);
         deleteBy("owned_cat", accountId);
-        deleteBy("owned_decoration", accountId);
-        deleteBy("cat_equip", accountId);
         deleteBy("owned_furniture", accountId);
         deleteBy("room_placement", accountId);
         deleteBy("wallet", accountId);

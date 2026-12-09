@@ -28,7 +28,7 @@ public class MeService {
     private final OwnedCatRepository ownedCats;
     private final CatDefRepository catDefs;
 
-    // 필요한 리포지토리 4개를 주입받는다.
+    // 필요한 리포지토리들을 주입받는다.
     public MeService(AccountRepository accounts, WalletRepository wallets,
                      OwnedCatRepository ownedCats, CatDefRepository catDefs) {
         this.accounts = accounts;

@@ -79,7 +79,7 @@ public class GachaService {
         return toResponse(saved);
     }
 
-    // 등급 뽑기: 가중치(흔한70·귀한25·전설5) 비율로 0~합 사이 난수를 굴려 구간으로 등급을 정한다.
+    // 등급 뽑기: 가중치(흔한·귀한·전설) 비율로 0~합 사이 난수를 굴려 구간으로 등급을 정한다.
     private Rarity rollRarity() {
         int common = gacha.weights().common();
         int rare = gacha.weights().rare();
@@ -91,13 +91,26 @@ public class GachaService {
         return Rarity.LEGEND;
     }
 
-    // 정한 등급 안에서 고양이 한 마리를 균등 확률로 고른다.
+    // 정한 등급 안에서 고양이 한 마리를 고른다. 고양이별 가중치(app.gacha.cat-weights)가 있으면 그 비율로, 없으면 균등.
     private CatDef pickOne(Rarity rarity) {
         List<CatDef> pool = catDefs.findByRarity(rarity);
         if (pool.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "뽑을 고양이가 없습니다: " + rarity);
         }
-        return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+        int total = 0;
+        for (CatDef c : pool) total += weightOf(c.getCode());
+        int roll = ThreadLocalRandom.current().nextInt(total);
+        for (CatDef c : pool) {
+            roll -= weightOf(c.getCode());
+            if (roll < 0) return c;
+        }
+        return pool.get(pool.size() - 1);
+    }
+
+    // 고양이 추첨 가중치(설정에 없으면 1=균등). 0 이하는 1로 올려 '안 뽑히는 고양이'를 막는다.
+    private int weightOf(String code) {
+        Integer w = gacha.catWeights() != null ? gacha.catWeights().get(code) : null;
+        return (w != null && w > 0) ? w : 1;
     }
 
     // 중복 환급액: 비용 × 퍼센트, 반올림. 음수는 0으로 막는다. (클라 Gacha.Refund와 같은 규칙)
