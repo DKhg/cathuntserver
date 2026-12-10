@@ -34,7 +34,7 @@ app:
     exp-percent-per-point: 0.2    # 경험치 스탯 1칸당 경험치 보상 ±20% (stat5→1.6배, stat1→0.8배)
     luck-percent-per-point: 0.2   # 행운 스탯 1칸당 귀한·전설 뽑기 가중치 ±20%
   play:                       # 한 판 보상 기준 데이터(서버가 계산). 쥐 1마리당 보상·레벨표
-    paw-per-catch: 2          # 쥐 1마리당 분홍 젤리
+    paw-per-catch: 3          # 쥐 1마리당 분홍 젤리
     exp-per-catch: 2          # 쥐 1마리당 경험치
     max-catch: 500            # 한 판에서 인정하는 최대 포획 수(비정상 값 방어)
     exp-to-next-level: [100]  # 레벨별 다음 레벨 필요 경험치(표 끝을 넘으면 마지막 값 사용)
