@@ -6,7 +6,8 @@ import java.util.List;
 public record MasterResponse(
     GachaDto gacha,
     PlayDto play,
-    List<CatDto> cats
+    List<CatDto> cats,
+    List<ItemDto> items
 ) {
     public record GachaDto(int cost, int dupeRefundPercent, WeightsDto weights) { }
 
@@ -17,4 +18,8 @@ public record MasterResponse(
 
     public record CatDto(String code, String name, String rarity, int sortOrder,
                          int statSpeed, int statJump, int statAttack, int statExp, int statLuck) { }
+
+    // 아이템 카탈로그 한 종류. 가격·효과의 원본은 서버. 클라는 아이콘·연출·폴백에만 쓴다.
+    public record ItemDto(String code, String name, String category,
+                          String effectType, double effectValue, int price, int sortOrder) { }
 }

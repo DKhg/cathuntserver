@@ -42,3 +42,6 @@ src/main/resources/application-local.yaml
 
 # 문서(.md)는 깃에 안 올림
 *.md
+
+# 로컬 실행 로그(bootRun 등)
+*.log

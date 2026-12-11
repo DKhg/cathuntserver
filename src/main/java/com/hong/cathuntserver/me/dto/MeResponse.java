@@ -8,10 +8,14 @@ public record MeResponse(
     String nickname,
     String representativeCat,
     WalletDto wallet,
-    List<OwnedCatDto> cats
+    List<OwnedCatDto> cats,
+    List<OwnedItemDto> ownedItems
 ) {
     public record WalletDto(long pawJelly, long exp, int level) { }
 
     // 보유 고양이: 카탈로그 이름·등급 + 내가 지은 별명(없으면 null).
     public record OwnedCatDto(String code, String name, String rarity, String customName) { }
+
+    // 보유 아이템: code와 수량(수량 > 0인 것만 내려준다).
+    public record OwnedItemDto(String code, int quantity) { }
 }

@@ -6,6 +6,7 @@ import com.hong.cathuntserver.catalog.CatDef;
 import com.hong.cathuntserver.catalog.CatDefRepository;
 import com.hong.cathuntserver.cat.OwnedCat;
 import com.hong.cathuntserver.cat.OwnedCatRepository;
+import com.hong.cathuntserver.item.OwnedItemRepository;
 import com.hong.cathuntserver.me.dto.MeResponse;
 import com.hong.cathuntserver.wallet.Wallet;
 import com.hong.cathuntserver.wallet.WalletRepository;
@@ -27,14 +28,17 @@ public class MeService {
     private final WalletRepository wallets;
     private final OwnedCatRepository ownedCats;
     private final CatDefRepository catDefs;
+    private final OwnedItemRepository ownedItems;
 
     // 필요한 리포지토리들을 주입받는다.
     public MeService(AccountRepository accounts, WalletRepository wallets,
-                     OwnedCatRepository ownedCats, CatDefRepository catDefs) {
+                     OwnedCatRepository ownedCats, CatDefRepository catDefs,
+                     OwnedItemRepository ownedItems) {
         this.accounts = accounts;
         this.wallets = wallets;
         this.ownedCats = ownedCats;
         this.catDefs = catDefs;
+        this.ownedItems = ownedItems;
     }
 
     // 계정 ID로 account·wallet·owned_cat을 DB에서 읽어 하나의 응답으로 합친다.
@@ -54,9 +58,15 @@ public class MeService {
             .map(oc -> toCatDto(oc, catalog.get(oc.getCatCode())))
             .toList();
 
+        // 보유 아이템(수량 > 0인 것만). 상점·인벤·로드아웃 모달이 읽는다.
+        List<MeResponse.OwnedItemDto> items = ownedItems.findByAccountId(accountId).stream()
+            .filter(oi -> oi.getQuantity() > 0)
+            .map(oi -> new MeResponse.OwnedItemDto(oi.getItemCode(), oi.getQuantity()))
+            .toList();
+
         var walletDto = new MeResponse.WalletDto(wallet.getPawJelly(), wallet.getExp(), wallet.getLevel());
         return new MeResponse(account.getId(), account.getNickname(),
-            account.getRepresentativeCat(), walletDto, cats);
+            account.getRepresentativeCat(), walletDto, cats, items);
     }
 
     // 보유 고양이 한 마리를 응답 모양으로 바꾼다. 카탈로그(def)가 있으면 이름·등급을 붙이고,

@@ -10,5 +10,6 @@ public record PlayProperties(
     int pawPerCatch,              // 쥐 1마리당 발바닥
     int expPerCatch,              // 쥐 1마리당 경험치
     int maxCatch,                 // 한 판 인정 최대 포획 수(비정상 값 방어)
+    double rewardMulCap,          // 보상 배수 상한(고양이 능력치 × 아이템 배수의 최종값 한도). 과금/스태킹 폭주 방어
     List<Integer> expToNextLevel  // 레벨별 다음 레벨 필요 경험치 표
 ) { }

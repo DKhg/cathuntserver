@@ -3,6 +3,7 @@ package com.hong.cathuntserver.play;
 import com.hong.cathuntserver.auth.CurrentAccountId;
 import com.hong.cathuntserver.play.dto.PlayReportRequest;
 import com.hong.cathuntserver.play.dto.PlayReportResponse;
+import com.hong.cathuntserver.play.dto.PlayStartRequest;
 import com.hong.cathuntserver.play.dto.PlayStartResponse;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,10 +23,12 @@ public class PlayController {
         this.play = play;
     }
 
-    // POST /play/start — 한 판 시작. 플레이 ID를 돌려준다(사냥 들어갈 때 호출).
+    // POST /play/start — 한 판 시작. 장착 아이템(최대 2)을 받아 검증·기록하고 플레이 ID를 돌려준다(사냥 들어갈 때 호출).
+    // 본문은 선택: 아무것도 장착 안 하면 생략 가능. @Valid로 개수(≤2)를 검증하고, 보유·배타는 서비스가 본다.
     @PostMapping("/start")
-    public PlayStartResponse start(@CurrentAccountId long accountId) {
-        return play.start(accountId);
+    public PlayStartResponse start(@CurrentAccountId long accountId,
+                                   @Valid @RequestBody(required = false) PlayStartRequest req) {
+        return play.start(accountId, req == null ? java.util.List.of() : req.equippedOrEmpty());
     }
 
     // POST /play/report — 한 판 결과 보고. 플레이 ID로 보상을 한 번만 반영한다(사냥 끝날 때 호출).

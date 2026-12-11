@@ -19,8 +19,10 @@ public class AccountDeletionService {
     public void delete(long accountId) {
         // 자식 데이터부터(FK 제약은 없지만 순서를 지켜 깔끔히). 계정별 테이블 전부.
         deleteBy("gacha_request", accountId);
+        deleteBy("shop_request", accountId);
         deleteBy("play_session", accountId);
         deleteBy("owned_cat", accountId);
+        deleteBy("owned_item", accountId);
         deleteBy("owned_furniture", accountId);
         deleteBy("room_placement", accountId);
         deleteBy("wallet", accountId);

@@ -2,6 +2,8 @@ package com.hong.cathuntserver.play;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
 
 // 한 판 기록. 시작 때 만들어 playId를 돌려주고, 보고 때 이 행을 찾아 보상을 한 번만 반영한다(멱등).
 // 같은 playId로 또 보고가 와도 이미 REPORTED면 저장된 결과만 돌려준다(보상 중복 지급 방지, PRD 9.4).
@@ -22,6 +24,10 @@ public class PlaySession {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 16)
     private PlayStatus status;
+
+    // 이 판에 장착한 아이템 code들(쉼표로 이음, 없으면 null). 시작 때 저장하고, 보고 때 보상 배수·소비에 쓴다.
+    @Column(name = "equipped", length = 128)
+    private String equipped;
 
     // --- 보고 때 채워지는 결과(멱등 재전송에 그대로 돌려준다) ---
     @Column(name = "caught_count")
@@ -46,12 +52,13 @@ public class PlaySession {
 
     protected PlaySession() { }
 
-    // 한 판 시작: 플레이 ID를 달고 STARTED 상태로 만든다.
-    public static PlaySession start(Long accountId, String playId) {
+    // 한 판 시작: 플레이 ID를 달고 STARTED 상태로 만든다. 장착 아이템 code들은 쉼표로 이어 저장한다(없으면 null).
+    public static PlaySession start(Long accountId, String playId, List<String> equipped) {
         PlaySession s = new PlaySession();
         s.accountId = accountId;
         s.playId = playId;
         s.status = PlayStatus.STARTED;
+        s.equipped = (equipped == null || equipped.isEmpty()) ? null : String.join(",", equipped);
         s.startedAt = Instant.now();
         return s;
     }
@@ -68,6 +75,12 @@ public class PlaySession {
         this.leveledUp = leveledUp;
         this.status = PlayStatus.REPORTED;
         this.reportedAt = Instant.now();
+    }
+
+    // 장착 아이템 code 목록(없으면 빈 목록). 보고 때 보상 배수·소비에 쓴다.
+    public List<String> getEquippedList() {
+        if (equipped == null || equipped.isBlank()) return List.of();
+        return Arrays.asList(equipped.split(","));
     }
 
     // 값 읽기용 getter.
