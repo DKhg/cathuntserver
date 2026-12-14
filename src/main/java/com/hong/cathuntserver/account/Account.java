@@ -46,6 +46,7 @@ public class Account {
     // 아래는 필드 값을 읽고/바꾸는 getter·setter. 외부(서비스)에서 이 값들을 읽어 응답을 만든다.
     public Long getId() { return id; }
     public String getDeviceKey() { return deviceKey; }
+    public Instant getLastLoginAt() { return lastLoginAt; }
     public String getNickname() { return nickname; }
     public void setNickname(String nickname) { this.nickname = nickname; }
     public String getRepresentativeCat() { return representativeCat; }
