@@ -89,9 +89,9 @@ public class PlayService {
         return result;
     }
 
-    // 한 판 보고: 잡은 쥐 수로 보상을 계산해 지갑에 반영하고 레벨업까지 처리한다.
+    // 한 판 보고: 잡은 쥐 수(그중 황금 수)로 보상을 계산해 지갑에 반영하고 레벨업까지 처리한다.
     @Transactional
-    public PlayReportResponse report(long accountId, String playId, int caughtCount) {
+    public PlayReportResponse report(long accountId, String playId, int caughtCount, int goldenCount) {
         // 1) 내 계정의 그 플레이를 찾는다. 없으면 잘못된 보고.
         PlaySession session = plays.findByAccountIdAndPlayId(accountId, playId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "플레이를 찾을 수 없습니다"));
@@ -101,9 +101,11 @@ public class PlayService {
             return toResponse(session);
         }
 
-        // 3) 비정상 값 방어: 음수는 0, 상한을 넘으면 상한으로 깎는다.
-        int caught = caughtCount;
-        if (caught < 0) caught = 0;
+        // 3) 비정상 값 방어: 음수는 0으로. 황금은 잡은 수를 넘을 수 없다.
+        //    황금 보너스를 쳐 '유효 잡은 수'를 만든다(황금 1 = goldenCatchValue 마리). 그 뒤 상한으로 깎는다.
+        int realCaught = Math.max(0, caughtCount);
+        int golden = Math.max(0, Math.min(goldenCount, realCaught));
+        int caught = realCaught + golden * (props.goldenCatchValue() - 1);
         if (caught > props.maxCatch()) caught = props.maxCatch();
 
         // 4) 보상 계산(서버 기준 수치). 재화는 클라가 보낸 값이 아니라 여기서 만든 값만 쓴다.
@@ -138,7 +140,8 @@ public class PlayService {
         // ※ 아이템 소비는 '입장 즉시 차감' 정책에 따라 start()에서 이미 했으므로 여기서는 하지 않는다.
 
         // 6) 결과를 기록(멱등 재전송 대비)하고 돌려준다.
-        session.markReported(caught, pawReward, expReward, p.level(), p.exp(), wallet.getPawJelly(), leveledUp);
+        //    '잡은 수' 표시는 실제 잡은 수(realCaught)로 정직하게 둔다. 황금 보너스는 pawReward·expReward에만 녹아 있다.
+        session.markReported(realCaught, pawReward, expReward, p.level(), p.exp(), wallet.getPawJelly(), leveledUp);
         return toResponse(session);
     }
 

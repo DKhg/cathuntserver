@@ -34,6 +34,6 @@ public class PlayController {
     // POST /play/report — 한 판 결과 보고. 플레이 ID로 보상을 한 번만 반영한다(사냥 끝날 때 호출).
     @PostMapping("/report")
     public PlayReportResponse report(@CurrentAccountId long accountId, @Valid @RequestBody PlayReportRequest req) {
-        return play.report(accountId, req.playId(), req.caughtCount());
+        return play.report(accountId, req.playId(), req.caughtCount(), req.goldenCount());
     }
 }
