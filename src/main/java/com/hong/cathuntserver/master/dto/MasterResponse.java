@@ -13,8 +13,9 @@ public record MasterResponse(
 
     public record WeightsDto(int common, int rare, int legend) { }
 
-    // 한 판 기준 수치(클라 HUD가 사냥 중 발바닥을 셀 때 쓴다. 실제 지갑 적립은 서버가 다시 계산).
-    public record PlayDto(int pawPerCatch) { }
+    // 한 판 기준 수치(클라 HUD가 사냥 중 발바닥·잡은 수를 셀 때 쓴다. 실제 지갑 적립은 서버가 다시 계산).
+    // goldenCatchValue: 황금 1마리를 몇 마리로 칠지(HUD·결과의 '잡은 수' 황금 환산을 서버와 맞추기 위함).
+    public record PlayDto(int pawPerCatch, int goldenCatchValue) { }
 
     public record CatDto(String code, String name, String rarity, int sortOrder,
                          int statSpeed, int statJump, int statAttack, int statExp, int statLuck) { }

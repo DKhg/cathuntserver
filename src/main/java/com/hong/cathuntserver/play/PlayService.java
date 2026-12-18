@@ -140,8 +140,8 @@ public class PlayService {
         // ※ 아이템 소비는 '입장 즉시 차감' 정책에 따라 start()에서 이미 했으므로 여기서는 하지 않는다.
 
         // 6) 결과를 기록(멱등 재전송 대비)하고 돌려준다.
-        //    '잡은 수' 표시는 실제 잡은 수(realCaught)로 정직하게 둔다. 황금 보너스는 pawReward·expReward에만 녹아 있다.
-        session.markReported(realCaught, pawReward, expReward, p.level(), p.exp(), wallet.getPawJelly(), leveledUp);
+        //    '잡은 수' 표시는 황금 보너스를 친 '유효 잡은 수(caught)'로 둔다(클라 HUD·결과창이 황금 1=N마리로 세는 것과 일치).
+        session.markReported(caught, pawReward, expReward, p.level(), p.exp(), wallet.getPawJelly(), leveledUp);
         return toResponse(session);
     }
 

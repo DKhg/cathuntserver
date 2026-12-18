@@ -43,7 +43,7 @@ public class MasterService {
         var weights = new MasterResponse.WeightsDto(
             gacha.weights().common(), gacha.weights().rare(), gacha.weights().legend());
         var gachaDto = new MasterResponse.GachaDto(gacha.cost(), gacha.dupeRefundPercent(), weights);
-        var playDto = new MasterResponse.PlayDto(play.pawPerCatch());
+        var playDto = new MasterResponse.PlayDto(play.pawPerCatch(), play.goldenCatchValue());
 
         return new MasterResponse(gachaDto, playDto, cats, items);
     }
