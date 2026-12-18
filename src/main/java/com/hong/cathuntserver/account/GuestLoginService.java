@@ -69,6 +69,8 @@ public class GuestLoginService {
     @Transactional
     public Result provisionNew(String deviceKey) {
         var acc = accounts.save(Account.createNew(deviceKey, starterCat));
+        // 가입 시 기본 닉네임을 자동으로 지어 준다(입력 화면 없음). 표시용이라 충돌해도 무방 → 1000~9999 랜덤.
+        acc.setNickname("냥집사" + (1000 + new java.util.Random().nextInt(9000)));
         wallets.save(new Wallet(acc.getId(), startPawJelly, 0, startLevel));
         ownedCats.save(new OwnedCat(acc.getId(), starterCat));
         return new Result(acc, true, startPawJelly);   // 가입 선물로 startPawJelly를 지급 → 클라에 알려 준다

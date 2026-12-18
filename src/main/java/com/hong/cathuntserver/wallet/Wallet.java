@@ -1,6 +1,7 @@
 package com.hong.cathuntserver.wallet;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 // 계정별 재화. account 한 행당 wallet 한 행(id = accountId 공유).
 // 서버가 재화를 계산한다 — 클라가 보낸 값은 믿지 않는다(PRD 9.4).
@@ -20,6 +21,13 @@ public class Wallet {
 
     @Column(name = "level", nullable = false)
     private int level;
+
+    // 일일 출석: 마지막으로 출석 보상을 받은 날(서버 기준 날짜, 없으면 null) + 연속 일차(1~7 순환).
+    @Column(name = "last_attendance_date")
+    private LocalDate lastAttendanceDate;
+
+    @Column(name = "attendance_streak")
+    private int attendanceStreak;
 
     protected Wallet() { }
 
@@ -42,4 +50,10 @@ public class Wallet {
     // 레벨업 계산 결과(남은 경험치)를 그대로 넣을 때 쓴다.
     public void setExp(long exp) { this.exp = exp; }
     public void setLevel(int level) { this.level = level; }
+
+    // 출석.
+    public LocalDate getLastAttendanceDate() { return lastAttendanceDate; }
+    public int getAttendanceStreak() { return attendanceStreak; }
+    public void setLastAttendanceDate(LocalDate d) { this.lastAttendanceDate = d; }
+    public void setAttendanceStreak(int s) { this.attendanceStreak = s; }
 }

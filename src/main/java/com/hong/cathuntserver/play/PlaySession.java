@@ -29,6 +29,10 @@ public class PlaySession {
     @Column(name = "equipped", length = 128)
     private String equipped;
 
+    // 어느 스테이지였는지("living"/"park"). 스테이지별 '잡은 수' 랭킹의 기준. 옛 행은 null(랭킹에서 제외).
+    @Column(name = "stage", length = 16)
+    private String stage;
+
     // --- 보고 때 채워지는 결과(멱등 재전송에 그대로 돌려준다) ---
     @Column(name = "caught_count")
     private int caughtCount;
@@ -53,12 +57,13 @@ public class PlaySession {
     protected PlaySession() { }
 
     // 한 판 시작: 플레이 ID를 달고 STARTED 상태로 만든다. 장착 아이템 code들은 쉼표로 이어 저장한다(없으면 null).
-    public static PlaySession start(Long accountId, String playId, List<String> equipped) {
+    public static PlaySession start(Long accountId, String playId, List<String> equipped, String stage) {
         PlaySession s = new PlaySession();
         s.accountId = accountId;
         s.playId = playId;
         s.status = PlayStatus.STARTED;
         s.equipped = (equipped == null || equipped.isEmpty()) ? null : String.join(",", equipped);
+        s.stage = (stage == null || stage.isBlank()) ? null : stage;
         s.startedAt = Instant.now();
         return s;
     }

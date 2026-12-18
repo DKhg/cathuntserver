@@ -54,10 +54,10 @@ public class PlayService {
     // 한 판 시작: 장착 아이템을 검증한 뒤 플레이 ID(UUID)를 만들어 STARTED로 저장하고 돌려준다.
     // '입장 즉시 차감' 정책: 시작하는 이 시점에 장착 아이템을 1개씩 소비한다(보고 때 또 깎지 않는다).
     @Transactional
-    public PlayStartResponse start(long accountId, List<String> equipped) {
+    public PlayStartResponse start(long accountId, List<String> equipped, String stage) {
         List<String> valid = validateEquipped(accountId, equipped);
         String playId = UUID.randomUUID().toString();
-        plays.save(PlaySession.start(accountId, playId, valid));
+        plays.save(PlaySession.start(accountId, playId, valid, stage));
         consumeEquipped(accountId, valid);   // 입장 즉시 소비
         return new PlayStartResponse(playId);
     }

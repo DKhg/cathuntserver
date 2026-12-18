@@ -28,7 +28,9 @@ public class PlayController {
     @PostMapping("/start")
     public PlayStartResponse start(@CurrentAccountId long accountId,
                                    @Valid @RequestBody(required = false) PlayStartRequest req) {
-        return play.start(accountId, req == null ? java.util.List.of() : req.equippedOrEmpty());
+        return play.start(accountId,
+            req == null ? java.util.List.of() : req.equippedOrEmpty(),
+            req == null ? null : req.stage());
     }
 
     // POST /play/report — 한 판 결과 보고. 플레이 ID로 보상을 한 번만 반영한다(사냥 끝날 때 호출).
