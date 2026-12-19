@@ -8,8 +8,8 @@ public final class ProfileRequests {
 
     private ProfileRequests() { }
 
-    // 플레이어 닉네임 변경.
-    public record Nickname(@NotBlank @Size(max = 32) String nickname) { }
+    // 플레이어 닉네임 변경. 8자까지(클라와 동일), 욕설은 컨트롤러에서 추가로 막는다.
+    public record Nickname(@NotBlank @Size(max = 8) String nickname) { }
 
     // 대표 고양이 변경(보유한 고양이여야 함).
     public record Representative(@NotBlank @Size(max = 32) String catCode) { }

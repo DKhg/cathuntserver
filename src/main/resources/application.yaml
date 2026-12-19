@@ -41,7 +41,7 @@ app:
     golden-catch-value: 5     # 황금 사냥감 1마리 = 일반 5마리로 쳐 줌(보너스는 서버가 계산). 10% 확률은 클라 StageData
     exp-to-next-level: [100]  # 레벨별 다음 레벨 필요 경험치(표 끝을 넘으면 마지막 값 사용)
   attendance:                 # 일일 출석 보상(발바닥). 7일 순환, 하루 한 번만 수령.
-    rewards: [100, 100, 200, 200, 300, 300, 500]   # 1~7일차 지급 발바닥
+    rewards: [100, 100, 100, 100, 100, 100, 100]   # 1~7일차 지급 발바닥
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}   # 쉼표 구분. 비면 교차 출처 허용 안 함(모바일 클라는 CORS 불필요)
   admin:

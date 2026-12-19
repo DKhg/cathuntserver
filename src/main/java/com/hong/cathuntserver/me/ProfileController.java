@@ -32,6 +32,9 @@ public class ProfileController {
     @PostMapping("/nickname")
     @Transactional
     public MeResponse setNickname(@CurrentAccountId long accountId, @Valid @RequestBody ProfileRequests.Nickname req) {
+        if (Profanity.contains(req.nickname())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "쓸 수 없는 말이 들어 있습니다");
+        }
         Account acc = account(accountId);
         acc.setNickname(req.nickname());
         return me.load(accountId);
