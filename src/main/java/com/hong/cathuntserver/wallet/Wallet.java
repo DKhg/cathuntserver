@@ -29,6 +29,16 @@ public class Wallet {
     @Column(name = "attendance_streak")
     private int attendanceStreak;
 
+    // 광고 보상 일일 제한 추적(전부 nullable → 기존 행·ddl-auto 안전).
+    @Column(name = "last_free_gacha_date")
+    private LocalDate lastFreeGachaDate;   // 무료 뽑기(광고)를 마지막으로 받은 날. 오늘이면 하루 1회 소진
+
+    @Column(name = "free_item_date")
+    private LocalDate freeItemDate;        // 무료 아이템(광고) 카운트의 기준 날(날이 바뀌면 카운트 리셋)
+
+    @Column(name = "free_item_count")
+    private Integer freeItemCount;         // 그 날 무료 아이템을 받은 횟수(null=0)
+
     protected Wallet() { }
 
     public Wallet(Long accountId, long pawJelly, long exp, int level) {
@@ -56,4 +66,12 @@ public class Wallet {
     public int getAttendanceStreak() { return attendanceStreak; }
     public void setLastAttendanceDate(LocalDate d) { this.lastAttendanceDate = d; }
     public void setAttendanceStreak(int s) { this.attendanceStreak = s; }
+
+    // 광고 보상 일일 제한.
+    public LocalDate getLastFreeGachaDate() { return lastFreeGachaDate; }
+    public void setLastFreeGachaDate(LocalDate d) { this.lastFreeGachaDate = d; }
+    public LocalDate getFreeItemDate() { return freeItemDate; }
+    public void setFreeItemDate(LocalDate d) { this.freeItemDate = d; }
+    public Integer getFreeItemCount() { return freeItemCount; }
+    public void setFreeItemCount(Integer c) { this.freeItemCount = c; }
 }

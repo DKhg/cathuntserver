@@ -2,6 +2,7 @@ package com.hong.cathuntserver.me;
 
 import com.hong.cathuntserver.account.Account;
 import com.hong.cathuntserver.account.AccountRepository;
+import com.hong.cathuntserver.ads.AdRewardService;
 import com.hong.cathuntserver.catalog.CatDef;
 import com.hong.cathuntserver.catalog.CatDefRepository;
 import com.hong.cathuntserver.cat.OwnedCat;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -64,7 +66,15 @@ public class MeService {
             .map(oi -> new MeResponse.OwnedItemDto(oi.getItemCode(), oi.getQuantity()))
             .toList();
 
-        var walletDto = new MeResponse.WalletDto(wallet.getPawJelly(), wallet.getExp(), wallet.getLevel());
+        // 오늘 남은 무료 뽑기(하루 1회)·무료 아이템(하루 3회) 횟수. 클라가 버튼을 소진 시 비활성화하는 데 쓴다.
+        LocalDate today = LocalDate.now(AdRewardService.ZONE);
+        int freeGachaRemaining = today.equals(wallet.getLastFreeGachaDate()) ? 0 : 1;
+        int freeItemUsed = (today.equals(wallet.getFreeItemDate()) && wallet.getFreeItemCount() != null)
+            ? wallet.getFreeItemCount() : 0;
+        int freeItemRemaining = Math.max(0, AdRewardService.FREE_ITEM_PER_DAY - freeItemUsed);
+
+        var walletDto = new MeResponse.WalletDto(wallet.getPawJelly(), wallet.getExp(), wallet.getLevel(),
+            freeGachaRemaining, freeItemRemaining);
         return new MeResponse(account.getId(), account.getNickname(),
             account.getRepresentativeCat(), walletDto, cats, items);
     }

@@ -49,6 +49,10 @@ public class PlaySession {
     @Column(name = "leveled_up")
     private boolean leveledUp;
 
+    // 보상형 광고 보너스를 이 판에 이미 지급했는지(한 판당 한 번만, 멱등).
+    @Column(name = "ad_bonus_granted", nullable = false)
+    private boolean adBonusGranted;
+
     @Column(name = "started_at", nullable = false, updatable = false)
     private Instant startedAt;
     @Column(name = "reported_at")
@@ -100,4 +104,8 @@ public class PlaySession {
     public long getResultExp() { return resultExp; }
     public long getResultPawJelly() { return resultPawJelly; }
     public boolean isLeveledUp() { return leveledUp; }
+    public boolean isAdBonusGranted() { return adBonusGranted; }
+
+    // 보상형 광고 보너스 지급 표시(이후 같은 판엔 다시 지급 안 함).
+    public void markAdBonusGranted() { this.adBonusGranted = true; }
 }

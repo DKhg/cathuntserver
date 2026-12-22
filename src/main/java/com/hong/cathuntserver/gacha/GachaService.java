@@ -79,6 +79,27 @@ public class GachaService {
         return toResponse(saved);
     }
 
+    // 광고 보상용 '무료 뽑기' 1회: 비용을 받지 않고 한 마리 지급한다(중복이면 환급은 유지). 하루 제한은 AdRewardService가 본다.
+    @Transactional
+    public GachaDrawResponse drawFree(long accountId) {
+        Wallet wallet = wallets.findById(accountId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "지갑을 찾을 수 없습니다"));
+        Rarity rarity = rollRarity();
+        CatDef cat = pickOne(rarity);
+        boolean owned = ownedCats.existsByAccountIdAndCatCode(accountId, cat.getCode());
+        int dupeRefund = 0;
+        boolean isNew;
+        if (owned) {
+            dupeRefund = refund(gacha.cost(), gacha.dupeRefundPercent());
+            wallet.addPawJelly(dupeRefund);
+            isNew = false;
+        } else {
+            ownedCats.save(new OwnedCat(accountId, cat.getCode()));
+            isNew = true;
+        }
+        return new GachaDrawResponse(cat.getCode(), cat.getName(), cat.getRarity().name(), isNew, dupeRefund, wallet.getPawJelly());
+    }
+
     // 등급 뽑기: 가중치(흔한·귀한·전설) 비율로 0~합 사이 난수를 굴려 구간으로 등급을 정한다.
     private Rarity rollRarity() {
         int common = gacha.weights().common();
