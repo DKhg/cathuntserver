@@ -1,8 +1,6 @@
 package com.hong.cathuntserver.play;
 
 import com.hong.cathuntserver.auth.CurrentAccountId;
-import com.hong.cathuntserver.play.dto.AdBonusRequest;
-import com.hong.cathuntserver.play.dto.AdBonusResponse;
 import com.hong.cathuntserver.play.dto.PlayReportRequest;
 import com.hong.cathuntserver.play.dto.PlayReportResponse;
 import com.hong.cathuntserver.play.dto.PlayStartRequest;
@@ -39,11 +37,5 @@ public class PlayController {
     @PostMapping("/report")
     public PlayReportResponse report(@CurrentAccountId long accountId, @Valid @RequestBody PlayReportRequest req) {
         return play.report(accountId, req.playId(), req.caughtCount(), req.goldenCount());
-    }
-
-    // POST /play/ad-bonus — 보상형 광고 시청 완료 후 호출. 그 판 발바닥만큼 한 번 더 지급(한 판당 한 번).
-    @PostMapping("/ad-bonus")
-    public AdBonusResponse adBonus(@CurrentAccountId long accountId, @Valid @RequestBody AdBonusRequest req) {
-        return play.grantAdBonus(accountId, req.playId());
     }
 }

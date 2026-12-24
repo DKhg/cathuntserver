@@ -29,12 +29,17 @@ public class CatCatalogSeeder implements CommandLineRunner {
             new CatDef("calico",       "삼색냥", Rarity.COMMON, 2, 2, 2, 2, 2, 4),
             new CatDef("white",        "흰둥냥", Rarity.COMMON, 3, 3, 4, 1, 2, 2),
             new CatDef("graytabby",    "회색냥", Rarity.COMMON, 4, 2, 1, 4, 3, 2),
-            // 귀한 냥 2
+            // 귀한 냥 3 (블루냥이 전설에서 귀한으로 내려옴)
             new CatDef("scottishfold", "스코냥", Rarity.RARE,   5, 2, 2, 2, 5, 4),
             new CatDef("bengal",       "벵갈냥", Rarity.RARE,   6, 5, 5, 2, 2, 1),
-            // 전설의 냥 2
-            new CatDef("siamese",      "샴냥",   Rarity.LEGEND, 7, 4, 4, 5, 4, 3),
-            new CatDef("russianblue",  "블루냥", Rarity.LEGEND, 8, 5, 4, 3, 4, 5)
+            new CatDef("russianblue",  "블루냥", Rarity.RARE,   7, 5, 4, 3, 4, 5),
+            // 전설의 냥 6 (샴 + 테마 5마리) — 테마도 일반 뽑기 SSR로 편입. 능력치 합은 전부 19로 통일.
+            new CatDef("siamese",      "샴냥",   Rarity.LEGEND, 8,  4, 4, 4, 4, 3),
+            new CatDef("santa",   "산타냥",     Rarity.LEGEND, 9,  3, 3, 3, 5, 5),
+            new CatDef("rudolph", "루돌프냥",   Rarity.LEGEND, 10, 5, 5, 4, 2, 3),
+            new CatDef("shark",   "상어냥",     Rarity.LEGEND, 11, 4, 3, 5, 4, 3),
+            new CatDef("bat",     "배트냥",     Rarity.LEGEND, 12, 3, 5, 5, 3, 3),
+            new CatDef("action",  "액션가면냥", Rarity.LEGEND, 13, 4, 3, 4, 3, 5)
         );
         for (CatDef c : catalog) {
             if (!cats.existsById(c.getCode())) {

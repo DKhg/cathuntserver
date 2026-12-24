@@ -145,28 +145,6 @@ public class PlayService {
         return toResponse(session);
     }
 
-    // 보상형 광고 보너스: 그 판 발바닥(pawReward)만큼 한 번 더 지급한다. 한 판당 한 번(adBonusGranted로 멱등).
-    // shortcut: 클라가 '광고 봤다'고 보고하는 것만 믿는다(조작 가능). 정식 방어는 AdMob SSV 서버 콜백으로 교체.
-    @Transactional
-    public com.hong.cathuntserver.play.dto.AdBonusResponse grantAdBonus(long accountId, String playId) {
-        PlaySession session = plays.findByAccountIdAndPlayId(accountId, playId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "플레이를 찾을 수 없습니다"));
-        // 보고가 끝난 판만 보너스를 준다(보상 금액 pawReward가 확정돼 있어야 두 배로 쳐 줄 수 있음).
-        if (session.getStatus() != PlayStatus.REPORTED) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "아직 보고되지 않은 판입니다");
-        }
-        Wallet wallet = wallets.findById(accountId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "지갑을 찾을 수 없습니다"));
-        // 이미 받은 판(재전송): 추가 지급 없이 현재 총액만 돌려준다.
-        if (session.isAdBonusGranted()) {
-            return new com.hong.cathuntserver.play.dto.AdBonusResponse(0, wallet.getPawJelly());
-        }
-        int bonus = session.getPawReward();
-        wallet.addPawJelly(bonus);
-        session.markAdBonusGranted();
-        return new com.hong.cathuntserver.play.dto.AdBonusResponse(bonus, wallet.getPawJelly());
-    }
-
     // 장착한 보상 아이템들의 배수를 종류별로 곱해 [경험치배수, 발바닥배수]로 돌려준다.
     // EXP_MUL→경험치, PAW_MUL→발바닥, ALL_STAT_MUL(참치캔)→경험치·발바닥 둘 다. TIME_PLUS·SPEED_MUL은 클라 전용이라 제외.
     private double[] itemMultipliers(List<String> equipped) {
